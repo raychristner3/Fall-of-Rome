@@ -1,0 +1,84 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+
+export default function FallOfRomeGame() {
+  const [year, setYear] = useState(370);
+  const [stability, setStability] = useState(70);
+  const [resources, setResources] = useState(60);
+  const [log, setLog] = useState([]);
+
+  const addLog = (text) => setLog((l) => [...l, text]);
+
+  const endTurn = () => {
+    const newYear = year + 1;
+    const stabilityLoss = Math.floor(Math.random() * 8);
+    const resourceLoss = Math.floor(Math.random() * 6);
+
+    setYear(newYear);
+    setStability((s) => s - stabilityLoss);
+    setResources((r) => r - resourceLoss);
+
+    addLog(
+      `Year ${newYear}: Stability -${stabilityLoss}, Resources -${resourceLoss}`
+    );
+  };
+
+  const makeDecision = (option) => {
+    if (option === "fortify") {
+      setResources((r) => r - 5);
+      setStability((s) => s + 5);
+      addLog("You invested in fortifications. Stability +5, Resources -5.");
+    }
+    if (option === "negotiate") {
+      setStability((s) => s + 3);
+      addLog("You negotiated with neighboring tribes. Stability +3.");
+    }
+    if (option === "tax") {
+      setResources((r) => r + 10);
+      setStability((s) => s - 4);
+      addLog("You increased taxes. Resources +10, Stability -4.");
+    }
+  };
+
+  const isGameOver = stability <= 0 || resources <= 0;
+
+  return (
+    <div className="p-6 max-w-2xl mx-auto space-y-4">
+      <h1 className="text-3xl font-bold">Fall of Rome: Strategy Game</h1>
+      <Card className="rounded-2xl shadow-lg">
+        <CardContent className="space-y-2 p-4">
+          <p className="text-lg">Year: {year}</p>
+          <p>Empire Stability: {stability}</p>
+          <p>Resources: {resources}</p>
+        </CardContent>
+      </Card>
+
+      {isGameOver ? (
+        <div className="text-red-600 text-xl font-semibold">
+          The Western Roman Empire has fallen.
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-3">
+          <Button onClick={() => makeDecision("fortify")}>Fortify Defenses</Button>
+          <Button onClick={() => makeDecision("negotiate")}>Negotiate</Button>
+          <Button onClick={() => makeDecision("tax")}>Raise Taxes</Button>
+        </div>
+      )}
+
+      {!isGameOver && (
+        <Button className="w-full mt-4" onClick={endTurn}>
+          End Year
+        </Button>
+      )}
+
+      <Card className="rounded-2xl shadow-md mt-6 max-h-64 overflow-y-auto">
+        <CardContent className="space-y-1 p-4 text-sm">
+          {log.map((entry, idx) => (
+            <p key={idx}>{entry}</p>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
